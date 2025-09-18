@@ -1,19 +1,84 @@
 package main
 
 import (
+	_ "context"
 	"fmt"
 	"log"
 	"net/http"
 	"npp-client/components"
 	"strings"
 
+	_ "github.com/aws/aws-sdk-go-v2/config"
+	_ "github.com/aws/aws-sdk-go-v2/credentials"
+	_ "github.com/aws/aws-sdk-go-v2/service/bedrock"
 	"github.com/go-chi/chi/v5"
 	"github.com/starfederation/datastar-go/datastar"
 )
 
 const port = 5678
+const region = "eu-west-2"
+// const interactWithBedrockAgent = async (query: string) => {
+//     const { BedrockAgentRuntimeClient, InvokeAgentCommand } = await import('@aws-sdk/client-bedrock-agent-runtime');
+//     try {
+//         const client = new BedrockAgentRuntimeClient({
+//           region: 'eu-west-2',
+//           credentials: {
+//             accessKeyId:  '',
+//             secretAccessKey: '',
+//             sessionToken:  '',      },
+//          });
+//     const sessionId = "JC2";
+//       const command = new InvokeAgentCommand({
+//         agentId: 'VMLS4CTGU4',
+//         agentAliasId: 'DQVPUYHZDQ',
+//         sessionId: sessionId,
+//         inputText: query,
+//       });
+
+//       const response = await client.send(command);
+
+//       if (!response.completion) {
+//         throw new Error("Completion is undefined");
+//       }
+
+//       let completion = "";
+
+//       for await (const chunkEvent of response.completion) {
+//         const chunk = chunkEvent.chunk;
+//         if (chunk && chunk.bytes) {
+//           const decodedResponse = new TextDecoder("utf-8").decode(chunk.bytes);
+//           completion += decodedResponse;
+//         }
+//       }
+
+//       return completion.trim();
+//     } catch (error) {
+//       console.error("Error interacting with Bedrock Agent:", error);
+//       throw new Error("Failed to interact with Bedrock Agent");
+//     }
+//   };
 
 func main() {
+	// ctx := context.Background()
+	// sdkConfig, err := config.LoadDefaultConfig(
+	// 	ctx,
+	// 	config.WithRegion(region),
+	// 	config.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(
+	// 		"", // Access Key ID
+ //    	"", // Secret Access Key
+ //      "",  // Session Token
+	// 	))
+	// )
+	// if err != nil {
+	// 	fmt.Println("Couldn't load default configuration. Have you set up your AWS account?")
+	// 	fmt.Println(err)
+	// 	return
+	// }
+	// bedrockClient := bedrock.NewFromConfig(sdkConfig)
+	// modelInput := 
+
+	// Frontend
+
 	r := chi.NewRouter()
 
 	filesDir := http.Dir("./static")
