@@ -3,7 +3,13 @@ package components
 templ Hope() {
   <div id="hope-interface">
     <div id="hope-introduction">Hi, I'm Hope - what would you liek help with?</div>
-    <img id="hope-avatar" alt="an avatar image of a call centre operative" src="./img.png" />
+    <img 
+      id="hope-avatar"
+      alt="an avatar image of a call centre operative" 
+      src="static/hope.png"
+      height="150px"
+      width="150px"
+    />
     <ul id="hope-actions-list">
         <li>Find events near me</li>
         <li>Give me ideas for Fundraising</li>
@@ -28,9 +34,13 @@ templ Hope() {
   </div>
 }
 
-templ Output(name string) {
-  <div>
-    <p class="user">{name}</p>
-    <p class="bot">Hi, {name}! I'm Hope, how can I help?</p>
-  </div>
+templ Output(id, message string) {
+  <output>
+    <p class="user" id={id + "-user"}>{message}</p>
+    <p class="hope" id={id + "-hope"}>Loading...</p>
+  </output>
 } 
+
+templ HopeResponse(id, message string) {
+  <p class="hope" id={id + "-hope"}>{message}</p>
+}

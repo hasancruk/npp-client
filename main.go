@@ -2,31 +2,42 @@ package main
 
 import (
 	_ "context"
+	"crypto/rand"
 	"fmt"
 	"log"
 	"net/http"
 	"npp-client/components"
 	"strings"
+	"time"
 
 	_ "github.com/aws/aws-sdk-go-v2/config"
 	_ "github.com/aws/aws-sdk-go-v2/credentials"
-	_ "github.com/aws/aws-sdk-go-v2/service/bedrock"
+	_ "github.com/aws/aws-sdk-go-v2/service/bedrockruntime"
 	"github.com/go-chi/chi/v5"
 	"github.com/starfederation/datastar-go/datastar"
 )
 
 const port = 5678
 const region = "eu-west-2"
-// const interactWithBedrockAgent = async (query: string) => {
-//     const { BedrockAgentRuntimeClient, InvokeAgentCommand } = await import('@aws-sdk/client-bedrock-agent-runtime');
-//     try {
-//         const client = new BedrockAgentRuntimeClient({
-//           region: 'eu-west-2',
-//           credentials: {
-//             accessKeyId:  '',
-//             secretAccessKey: '',
-//             sessionToken:  '',      },
-//          });
+
+func main() {
+	// ctx := context.Background() // Is this context correct? Does it need to be the one from the request?
+	// sdkConfig, err := config.LoadDefaultConfig(
+	// 	ctx,
+	// 	config.WithRegion(region),
+	// 	config.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(
+	// 		"", // Access Key ID
+ //    	"", // Secret Access Key
+ //      "",  // Session Token
+	// 	))
+	// )
+	// if err != nil {
+	// 	fmt.Println("Couldn't load default configuration. Have you set up your AWS account?")
+	// 	fmt.Println(err)
+	// 	return
+	// }
+	// bedrockClient := bedrockruntime.NewFromConfig(sdkConfig)
+	// JavaScript example
 //     const sessionId = "JC2";
 //       const command = new InvokeAgentCommand({
 //         agentId: 'VMLS4CTGU4',
@@ -58,24 +69,12 @@ const region = "eu-west-2"
 //     }
 //   };
 
-func main() {
-	// ctx := context.Background()
-	// sdkConfig, err := config.LoadDefaultConfig(
-	// 	ctx,
-	// 	config.WithRegion(region),
-	// 	config.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(
-	// 		"", // Access Key ID
- //    	"", // Secret Access Key
- //      "",  // Session Token
-	// 	))
-	// )
-	// if err != nil {
-	// 	fmt.Println("Couldn't load default configuration. Have you set up your AWS account?")
-	// 	fmt.Println(err)
-	// 	return
-	// }
-	// bedrockClient := bedrock.NewFromConfig(sdkConfig)
-	// modelInput := 
+	// sessionId := "JC2" // What is this?
+	// result, err := client.InvokeModel(ctx, &bedrockruntime.InvokeModelInput{
+	// 	ModelId:     aws.String(modelId),
+	// 	ContentType: aws.String("application/json"),
+	// 	Body:        body,
+	// })
 
 	// Frontend
 
@@ -96,31 +95,29 @@ func main() {
 		}
 
 		userInput := r.Form.Get("prompt")
+		messageId := rand.Text()
 
 		sse := datastar.NewSSE(w, r)
 
-		output := components.Output(userInput)
+		output := components.Output(messageId, userInput)
 
 		if err := sse.PatchElementTempl(output, datastar.WithModeAppend(), datastar.WithSelectorID("hope-output")); err != nil {
 			return
 		}
+		
+		// Clear prompt input
+		if err := sse.ExecuteScript("document.getElementById('hope-prompt').value = ''"); err != nil {
+			return
+		}
+
+		// Simulating network request
+		time.Sleep(4 * time.Second)
+		res := fmt.Sprintf("Hi, %s! I'm Hope...", userInput)
+		hopeRespose := components.HopeResponse(messageId, res)
+		if err := sse.PatchElementTempl(hopeRespose); err != nil {
+		return
+		}
 	})	
-	// r.Get("/hello-world", func(w http.ResponseWriter, r *http.Request) {
-	// 	store := &Store{}
-	// 	if err := datastar.ReadSignals(r, store); err != nil {
-	// 		http.Error(w, err.Error(), http.StatusBadRequest)
-	// 		return
-	// 	}
-
-	// 	sse := datastar.NewSSE(w, r)
-
-	// 	for i := 0; i < len(message); i++ {
-	// 		if err := sse.PatchElements(`<div id="message">` + message[:i+1] + `</div>`); err != nil {
-	// 			return
-	// 		}
-	// 		time.Sleep(store.Delay * time.Millisecond)
-	// 	}
-	// })
 
 	log.Printf("Starting server on http://localhost:%d", port)
 
